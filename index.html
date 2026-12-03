@@ -62,32 +62,60 @@
         .subtitle {
             font-size: 1rem;
             color: #cbd5e1;
-            margin-bottom: 28px;
+            margin-bottom: 26px;
             line-height: 1.5;
         }
 
-        /* Qaçan düymə zonası */
-        .btn-area {
-            height: 110px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        #runaway-btn {
+        .open-btn {
             background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
             color: white;
             border: none;
-            padding: 15px 28px;
+            padding: 15px 32px;
             border-radius: 50px;
             font-size: 1.05rem;
             font-weight: 700;
             cursor: pointer;
             box-shadow: 0 8px 20px rgba(255, 65, 108, 0.45);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
-            position: relative;
-            z-index: 20;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .open-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 65, 108, 0.6);
+        }
+
+        .open-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Yüklənmə mərhələsi */
+        #loading-box {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 18px 0 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        #loading-status {
+            font-size: 0.95rem;
+            color: #00f2fe;
+            font-weight: 600;
         }
 
         /* Final ekranı */
@@ -176,16 +204,22 @@
             <div class="gift-emoji">🎁</div>
             <h1>Neo BOKT - İT Sürprizi!</h1>
             <p class="subtitle">Qapıdakı QR kodu skan etdiyiniz üçün xüsusi Yeni İl hədiyyəsi qazandınız!</p>
-            
-            <div class="btn-area">
-                <button id="runaway-btn" onclick="handleBtnClick()">Hədiyyəni Götür 🎉</button>
+            <button class="open-btn" onclick="startReveal()">Hədiyyəni Aç 🎉</button>
+        </div>
+
+        <!-- 2 saniyəlik əyləncəli yüklənmə -->
+        <div id="loading-box">
+            <div style="font-size: 48px; margin-bottom: 10px;">⚙️</div>
+            <div id="loading-status">Bonus hesablanır...</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
             </div>
         </div>
 
         <!-- Açılan sürpriz mərhələsi -->
         <div id="reveal-box">
             <div style="font-size: 60px; margin-bottom: 10px;">🥳🎄</div>
-            <h1>Zarafat idi, amma yaxşı tutdunuz!</h1>
+            <h1>Yeni İliniz Mübarək!</h1>
             
             <div class="joke-card">
                 Hədiyyəniz: <strong>2027-ci ildə 1 dəfə "Kompüteri söndürüb-yandırdınızmı?" sualını eşitmədən növbəsiz İT dəstəyi!</strong> 😎<br><br>
@@ -200,32 +234,33 @@
     </div>
 
     <script>
-        let dodgeCount = 0;
-        const maxDodges = 3; // Düymə 3 dəfə qaçacaq, 4-cüdə tutulacaq
-        const btn = document.getElementById('runaway-btn');
-
-        const funnyTexts = [
-            "Hop! Çata bilmədin 😜",
-            "Sistem yüklənir, bir də cəhd et! ⚡",
-            "Son şans, tut gəldi! 🏃‍♂️"
-        ];
-
-        function handleBtnClick() {
-            if (dodgeCount < maxDodges) {
-                const randomX = (Math.random() - 0.5) * 160;
-                const randomY = (Math.random() - 0.5) * 70;
-                btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
-                btn.innerText = funnyTexts[dodgeCount];
-                dodgeCount++;
-            } else {
-                openGift();
-            }
-        }
-
-        function openGift() {
+        function startReveal() {
             document.getElementById('intro-box').style.display = 'none';
-            document.getElementById('reveal-box').style.display = 'block';
-            launchConfetti();
+            document.getElementById('loading-box').style.display = 'block';
+
+            const fill = document.getElementById('progress-fill');
+            const status = document.getElementById('loading-status');
+
+            setTimeout(() => {
+                fill.style.width = '40%';
+                status.innerText = 'Serverdən təsdiq alınır...';
+            }, 200);
+
+            setTimeout(() => {
+                fill.style.width = '80%';
+                status.innerText = 'İT şokolad ehtiyatı yoxlanılır...';
+            }, 950);
+
+            setTimeout(() => {
+                fill.style.width = '100%';
+                status.innerText = 'Hazırdır!';
+            }, 1650);
+
+            setTimeout(() => {
+                document.getElementById('loading-box').style.display = 'none';
+                document.getElementById('reveal-box').style.display = 'block';
+                launchConfetti();
+            }, 2100);
         }
 
         const fortunes = [
